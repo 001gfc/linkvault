@@ -18,8 +18,14 @@ class Link(BaseModel):
     url: str
     title: str
     created_at: datetime
-    
-    
+
+
+class LinkCreate(BaseModel):
+    url:str;
+    title:str;
+
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -33,6 +39,19 @@ def count_links():
 @app.get("/links", response_model=list[Link])
 def list_links(limit: int = 10, offset: int = 0):
     return LINKS[offset : offset + limit]
+
+
+@app.post("/links",response_model=Link,status_code=201)
+def create_link(date: LinkCreate):
+    new_id = max([link["id"] for link in LINKS], default=0) + 1
+    new_link = {
+        "id": new_id,
+        "url": date.url,
+        "title": date.title,
+        "created_at": datetime.now().isoformat(),
+    }
+    LINKS.append(new_link)
+    return new_link
 
 
 @app.get("/links/{link_id}", response_model=Link)
