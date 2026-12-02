@@ -21,10 +21,14 @@ class Link(BaseModel):
 
 
 class LinkCreate(BaseModel):
-    url:str;
-    title:str;
+    url:str
+    title:str
 
 
+
+class LinkUpdate(BaseModel):
+    url: str | None = None
+    title: str | None = None
 
 @app.get("/health")
 def health():
@@ -60,3 +64,25 @@ def get_link(link_id: int):
         if link["id"] == link_id:
             return link
     raise HTTPException(status_code=404, detail="Link not found")
+
+
+@app.patch("/links/{link_id}",response_model=Link)
+def update_link(link_id:int,data:LinkUpdate):
+    for link in LINKS:
+        if link["id"] == link_id:
+            if data.url is not None:
+                link["url"] = data.url
+            if data.title is not None:
+                    link["title"] = data.title
+            return link
+    raise HTTPException(status_code=404, detail="link not found")
+
+
+@app.delete("/links/{link_id}",status_code=204)
+def delete_link(link_id:int):
+    for index,link in enumerate(LINKS):
+        if link["id"] == link_id:
+            LINKS.pop(index)
+            return 
+    raise HTTPException(status_code=404,detail="link not found")
+          
